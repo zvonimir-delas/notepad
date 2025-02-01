@@ -1,0 +1,21 @@
+html, body {
+    margin: 0;
+    padding: 0;
+    color-scheme: light dark;
+}
+
+textarea {
+    padding: 10px;
+    font-family: Monospace;
+    font-size: 16px;
+    height: 100%;
+    width: 100%;
+    border: none;
+    outline: none;
+    resize: none;
+}
+
+#clear-all {
+    padding: 3px 5px;
+    margin: 5px 0 0 5px;
+}
