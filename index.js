@@ -20,9 +20,41 @@ window.onload = () => {
 
     // Clear all local storage (button)
     const clearAllLocalStorage = () => {
+        if (!confirm('All notes from ALL TABS will be deleted. Are you sure?'))
+            return;
+        
         localStorage.clear();
-        textarea.value = '';
-        textarea.focus();
+        window.location.reload();
     };
     document.getElementById('clear-all').addEventListener('click', clearAllLocalStorage);
+    
+    const displayAllNotes = () => {
+        const notes = Object.keys(localStorage);
+        const notesListHtml = document.getElementById('notes-list');
+        notesListHtml.innerHTML = '';
+        
+        notes.map(note => {
+            const noteItem = document.createElement('li');
+            aElement = document.createElement('a');
+            aElement.href = note;
+            aElement.innerHTML = note;
+            noteItem.appendChild(aElement);
+            notesListHtml.appendChild(noteItem);
+        });
+        
+        notesListHtml.style.display = 'block';
+        document.getElementById('clear-all').style.display = 'block';
+    }
+
+    document.getElementById('list-all').addEventListener('click', displayAllNotes);
+
+    const deleteThisNote = () => {
+        if (!confirm('This note will be deleted. Are you sure?'))
+            return;
+        
+        localStorage.removeItem(guid);
+        
+        document.getElementById('root').innerHTML = 'Deleted. Thank you for playing.';
+    }
+    document.getElementById('delete-this').addEventListener('click', deleteThisNote);
 };
