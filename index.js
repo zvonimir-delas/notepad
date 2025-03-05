@@ -16,7 +16,7 @@ window.onload = () => {
     // Save notepad content to local storage
     textarea.addEventListener('input', () => {
         localStorage.setItem(guid, textarea.value);
-        document.title = textarea.value.substring(0, 10);
+        document.title = textarea.value.split('\n')[0];
     });
 
     // Clear all local storage (button)
