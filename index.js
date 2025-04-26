@@ -37,7 +37,7 @@ window.onload = () => {
         notes.map(note => {
             const noteItem = document.createElement('li');
             aElement = document.createElement('a');
-            aElement.href = note;
+            aElement.href = `?guid=${note}`;
             aElement.innerHTML = note;
             noteItem.appendChild(aElement);
             notesListHtml.appendChild(noteItem);
