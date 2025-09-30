@@ -58,4 +58,78 @@ window.onload = () => {
         document.getElementById('root').innerHTML = 'Deleted. Thank you for playing.';
     }
     document.getElementById('delete-this').addEventListener('click', deleteThisNote);
+
+    // Add Option+Arrow up/down functionality to move lines
+    textarea.addEventListener('keydown', (e) => {
+        if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+            e.preventDefault();
+            
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const text = textarea.value;
+            const lines = text.split('\n');
+            
+            // Find which lines are selected
+            let lineStart = 0;
+            let startLineIndex = 0;
+            let endLineIndex = 0;
+            
+            for (let i = 0; i < lines.length; i++) {
+                const lineEnd = lineStart + lines[i].length;
+                
+                if (start >= lineStart && start <= lineEnd && startLineIndex === 0) {
+                    startLineIndex = i;
+                }
+                if (end >= lineStart && end <= lineEnd) {
+                    endLineIndex = i;
+                }
+                
+                // +1 for the newline character
+                lineStart = lineEnd + 1;
+            }
+            
+            if (e.key === 'ArrowUp' && startLineIndex > 0) {
+                // Move lines up
+                const selectedLines = lines.slice(startLineIndex, endLineIndex + 1);
+                const newLines = [
+                    ...lines.slice(0, startLineIndex - 1),
+                    ...selectedLines,
+                    lines[startLineIndex - 1],
+                    ...lines.slice(endLineIndex + 1)
+                ];
+                
+                textarea.value = newLines.join('\n');
+                
+                // Restore selection
+                const newStart = start - lines[startLineIndex - 1].length - 1;
+                const newEnd = end - lines[startLineIndex - 1].length - 1;
+                textarea.setSelectionRange(newStart, newEnd);
+                
+                // Save to localStorage
+                localStorage.setItem(guid, textarea.value);
+                document.title = textarea.value.split('\n')[0];
+                
+            } else if (e.key === 'ArrowDown' && endLineIndex < lines.length - 1) {
+                // Move lines down
+                const selectedLines = lines.slice(startLineIndex, endLineIndex + 1);
+                const newLines = [
+                    ...lines.slice(0, startLineIndex),
+                    lines[endLineIndex + 1],
+                    ...selectedLines,
+                    ...lines.slice(endLineIndex + 2)
+                ];
+                
+                textarea.value = newLines.join('\n');
+                
+                // Restore selection
+                const newStart = start + lines[endLineIndex + 1].length + 1;
+                const newEnd = end + lines[endLineIndex + 1].length + 1;
+                textarea.setSelectionRange(newStart, newEnd);
+                
+                // Save to localStorage
+                localStorage.setItem(guid, textarea.value);
+                document.title = textarea.value.split('\n')[0];
+            }
+        }
+    });
 };
