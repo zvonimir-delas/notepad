@@ -19,6 +19,9 @@ window.onload = () => {
         document.title = textarea.value.split('\n')[0];
     });
 
+    // On page load, set the document title to the first line of the note
+    document.title = notepadContent.split('\n')[0] || 'New Note';
+
     // Clear all local storage (button)
     const clearAllLocalStorage = () => {
         if (!confirm('All notes from ALL TABS will be deleted. Are you sure?'))
