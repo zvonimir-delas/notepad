@@ -41,7 +41,12 @@ window.onload = () => {
             const noteItem = document.createElement('li');
             aElement = document.createElement('a');
             aElement.href = `?guid=${note}`;
-            aElement.innerHTML = note;
+            
+            const noteContent = localStorage.getItem(note) || '';
+            const firstWords = noteContent.slice(0, 15).replace(/\n/g, ' ');
+            const preview = firstWords ? `${firstWords}...` : '[Empty note]';
+            
+            aElement.textContent = `${note} - ${preview}`;
             noteItem.appendChild(aElement);
             notesListHtml.appendChild(noteItem);
         });
