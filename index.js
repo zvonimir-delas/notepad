@@ -1,8 +1,50 @@
 window.onload = () => {
+    const META_KEY = '__notepad_meta__';
+
+    const getMetadata = () => {
+        try {
+            const raw = localStorage.getItem(META_KEY);
+            const parsed = raw ? JSON.parse(raw) : {};
+            return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+        } catch {
+            return {};
+        }
+    };
+
+    const saveMetadata = (meta) => {
+        localStorage.setItem(META_KEY, JSON.stringify(meta));
+    };
+
+    const saveNote = (noteGuid, content) => {
+        const isNewNote = localStorage.getItem(noteGuid) === null;
+        localStorage.setItem(noteGuid, content);
+
+        if (isNewNote) {
+            const meta = getMetadata();
+            if (typeof meta[noteGuid]?.createdAt !== 'number') {
+                meta[noteGuid] = { ...meta[noteGuid], createdAt: Date.now() };
+                saveMetadata(meta);
+            }
+        }
+    };
+
+    const formatCreatedAt = (timestamp) => {
+        if (typeof timestamp !== 'number' || Number.isNaN(timestamp)) {
+            return '[Unknown date]';
+        }
+        return new Date(timestamp).toLocaleString(undefined, {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    };
+
     // Get existing GUID or assign a new one
     const urlParams = new URLSearchParams(window.location.search);
     let guid = urlParams.get('guid');
-    if (!guid) {
+    if (!guid || guid === META_KEY) {
         guid = crypto.randomUUID();
         window.history.replaceState({}, '', `?guid=${guid}`);
     }
@@ -15,7 +57,7 @@ window.onload = () => {
 
     // Save notepad content to local storage
     textarea.addEventListener('input', () => {
-        localStorage.setItem(guid, textarea.value);
+        saveNote(guid, textarea.value);
         document.title = textarea.value.split('\n')[0];
     });
 
@@ -33,20 +75,34 @@ window.onload = () => {
     document.getElementById('clear-all').addEventListener('click', clearAllLocalStorage);
 
     const displayAllNotes = () => {
-        const notes = Object.keys(localStorage);
+        const meta = getMetadata();
+        const notes = Object.keys(localStorage).filter(key => key !== META_KEY);
+        notes.sort((a, b) => {
+            const timeA = meta[a]?.createdAt;
+            const timeB = meta[b]?.createdAt;
+            const hasA = typeof timeA === 'number' && !Number.isNaN(timeA);
+            const hasB = typeof timeB === 'number' && !Number.isNaN(timeB);
+
+            if (hasA && hasB) return timeB - timeA;
+            if (hasA) return -1;
+            if (hasB) return 1;
+            return 0;
+        });
+
         const notesListHtml = document.getElementById('notes-list');
         notesListHtml.innerHTML = '';
 
-        notes.map(note => {
+        notes.forEach(note => {
             const noteItem = document.createElement('li');
-            aElement = document.createElement('a');
+            const aElement = document.createElement('a');
             aElement.href = `?guid=${note}`;
             
             const noteContent = localStorage.getItem(note) || '';
             const firstWords = noteContent.slice(0, 15).replace(/\n/g, ' ');
             const preview = firstWords ? `${firstWords}...` : '[Empty note]';
+            const createdLabel = formatCreatedAt(meta[note]?.createdAt);
             
-            aElement.textContent = `${note} - ${preview}`;
+            aElement.textContent = `${createdLabel} - ${note} - ${preview}`;
             noteItem.appendChild(aElement);
             notesListHtml.appendChild(noteItem);
         });
@@ -62,6 +118,12 @@ window.onload = () => {
             return;
 
         localStorage.removeItem(guid);
+
+        const meta = getMetadata();
+        if (guid in meta) {
+            delete meta[guid];
+            saveMetadata(meta);
+        }
 
         document.getElementById('root').innerHTML = 'Deleted. Thank you for playing.';
     }
@@ -114,7 +176,7 @@ window.onload = () => {
                 textarea.setSelectionRange(newStart, newEnd);
 
                 // Save to localStorage
-                localStorage.setItem(guid, textarea.value);
+                saveNote(guid, textarea.value);
                 document.title = textarea.value.split('\n')[0];
 
             } else if (e.key === 'ArrowDown' && endLineIndex < lines.length - 1) {
@@ -135,7 +197,7 @@ window.onload = () => {
                 textarea.setSelectionRange(newStart, newEnd);
 
                 // Save to localStorage
-                localStorage.setItem(guid, textarea.value);
+                saveNote(guid, textarea.value);
                 document.title = textarea.value.split('\n')[0];
             }
         }
@@ -213,7 +275,7 @@ window.onload = () => {
                 textarea.setSelectionRange(newCursorPosition, newCursorPosition);
 
                 // Save to localStorage
-                localStorage.setItem(guid, textarea.value);
+                saveNote(guid, textarea.value);
                 document.title = textarea.value.split('\n')[0];
             }
         }
