@@ -15,11 +15,11 @@ textarea {
     resize: none;
 }
 
-#clear-all, #list-all, #delete-this {
+#list-all, #delete-this {
     padding: 3px 5px;
     margin: 5px 0 0 5px;
 }
 
-#clear-all, #notes-list {
+#notes-list {
     display: none;
 }

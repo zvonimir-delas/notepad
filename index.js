@@ -64,16 +64,6 @@ window.onload = () => {
     // On page load, set the document title to the first line of the note
     document.title = notepadContent.split('\n')[0] || 'New Note';
 
-    // Clear all local storage (button)
-    const clearAllLocalStorage = () => {
-        if (!confirm('All notes from ALL TABS will be deleted. Are you sure?'))
-            return;
-
-        localStorage.clear();
-        window.location.reload();
-    };
-    document.getElementById('clear-all').addEventListener('click', clearAllLocalStorage);
-
     const displayAllNotes = () => {
         const meta = getMetadata();
         const notes = Object.keys(localStorage).filter(key => key !== META_KEY);
@@ -108,7 +98,6 @@ window.onload = () => {
         });
 
         notesListHtml.style.display = 'block';
-        document.getElementById('clear-all').style.display = 'block';
     }
 
     document.getElementById('list-all').addEventListener('click', displayAllNotes);
